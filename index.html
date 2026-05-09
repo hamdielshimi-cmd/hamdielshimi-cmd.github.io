@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamdi El Shimi — AI & Automation Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080C14;
+  --bg2: #0D1420;
+  --bg3: #111827;
+  --surface: #161E2E;
+  --surface2: #1C2638;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #00D4FF;
+  --accent2: #0066FF;
+  --accent3: #7B4FFF;
+  --gold: #F0B429;
+  --text: #F0F4FF;
+  --text2: #8B9BB4;
+  --text3: #4A5568;
+  --ai: #7B4FFF;
+  --crm: #00D4FF;
+  --mkt: #F0B429;
+  --land: #10B981;
+  --auto: #F56565;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* GRID BACKGROUND */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  background: rgba(8,12,20,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.nav-logo span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); background: var(--surface); }
+
+.nav-cta {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  padding: 8px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+}
+.nav-cta:hover { background: #33DDFF; transform: translateY(-1px); }
+
+/* PAGES */
+.page { display: none; min-height: 100vh; padding-top: 80px; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ======= HOME PAGE ======= */
+#home {
+  display: none;
+}
+#home.active { display: block; }
+
+/* HERO */
+.hero {
+  padding: 80px 48px 60px;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-display);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.1s forwards;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: var(--text);
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.2s forwards;
+}
+
+.hero h1 .swap-word {
+  color: var(--accent);
+  display: inline-block;
+  min-width: 280px;
+}
+
+.hero-sub {
+  font-size: 17px;
+  color: var(--text2);
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 40px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.3s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.4s forwards;
+}
+
+.btn-primary {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  padding: 12px 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-primary:hover { background: #33DDFF; transform: translateY(-2px); }
+
+.btn-secondary {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text2);
+  background: transparent;
+  border: 1px solid var(--border2);
+  padding: 12px 28px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-secondary:hover { color: var(--text); border-color: var(--accent); background: rgba(0,212,255,0.05); }
+
+/* METRICS STRIP */
+.metrics-strip {
+  display: flex;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 80px;
+  opacity: 0;
+  animation: fadeUp 0.6s 0.5s forwards;
+}
+
+.metric-item {
+  flex: 1;
+  padding: 28px 48px;
+  border-right: 1px solid var(--border);
+}
+.metric-item:last-child { border-right: none; }
+
+.metric-num {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-num span { color: var(--accent); }
+.metric-label {
+  font-size: 12px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* FEATURED SECTION */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 48px;
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+
+.section-link {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+.section-link:hover { text-decoration: underline; }
+
+/* FEATURED CARDS */
+.featured-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  margin: 0 0 80px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.feat-card {
+  background: var(--bg);
+  padding: 36px;
+  transition: background 0.3s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.feat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--card-accent, var(--accent));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+.feat-card:hover { background: var(--surface); }
+.feat-card:hover::before { transform: scaleX(1); }
+
+.feat-card-tag {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--card-accent, var(--accent));
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.feat-card-tag::before {
+  content: '';
+  display: block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--card-accent, var(--accent));
+}
+
+.feat-card h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+
+.feat-card p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.feat-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack-tag {
+  font-size: 10px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+  letter-spacing: 0.05em;
+}
+
+/* SERVICES SECTION */
+.services-section {
+  padding: 0 48px 80px;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.svc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.svc-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(transparent, rgba(var(--svc-rgb),0.06));
+  pointer-events: none;
+}
+.svc-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+}
+
+.svc-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.svc-card h4 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.2px;
+}
+
+.svc-card p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+/* CTA BAND */
+.cta-band {
+  margin: 0 48px 80px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 52px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,212,255,0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.cta-band h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.cta-band p { font-size: 14px; color: var(--text2); max-width: 400px; }
+
+/* ======= WORK PAGE ======= */
+#work { display: none; }
+#work.active { display: block; }
+
+.work-hero {
+  padding: 60px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.work-hero h1 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.work-hero p { font-size: 15px; color: var(--text2); max-width: 500px; }
+
+.filter-bar {
+  padding: 0 48px;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+.filter-btn:hover { border-color: var(--border2); color: var(--text); }
+.filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.work-grid {
+  padding: 0 48px 80px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.work-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.work-card.hidden { display: none; }
+.work-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--wc-accent, var(--accent));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+.work-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.work-card:hover::before { transform: scaleX(1); }
+
+.wc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.wc-badge {
+  font-size: 9px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--surface2);
+  color: var(--wc-accent, var(--accent));
+  border: 1px solid rgba(255,255,255,0.05);
+  white-space: nowrap;
+}
+
+.work-card h3 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+}
+
+.work-card p {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.wc-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ======= ABOUT PAGE ======= */
+#about { display: none; }
+#about.active { display: block; }
+
+.about-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: calc(100vh - 80px);
+}
+
+.about-left {
+  padding: 60px 48px;
+  border-right: 1px solid var(--border);
+}
+
+.about-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent2), var(--accent3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.about-left h1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.about-role-tag {
+  font-size: 12px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.about-bio {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.8;
+  margin-bottom: 32px;
+  max-width: 460px;
+}
+
+.skills-section h3 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 14px;
+}
+
+.skills-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+
+.skill-tag {
+  font-size: 11px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+.about-right {
+  padding: 60px 48px;
+}
+
+.about-right h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  margin-bottom: 28px;
+}
+
+.timeline { list-style: none; }
+
+.tl-item {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 28px;
+  position: relative;
+}
+.tl-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 18px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.tl-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 2px solid var(--accent);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.tl-item.current .tl-dot { background: var(--accent); }
+
+.tl-content {}
+.tl-company {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.tl-role {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.tl-date {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--font-display);
+  margin-bottom: 6px;
+}
+.tl-desc {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+
+/* ======= CONTACT PAGE ======= */
+#contact { display: none; }
+#contact.active { display: block; }
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 80px);
+}
+
+.contact-left {
+  padding: 60px 48px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.contact-left h1 {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.contact-left h1 span { color: var(--accent); }
+
+.contact-left p {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 380px;
+  line-height: 1.7;
+  margin-bottom: 40px;
+}
+
+.contact-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.channel-item:hover { border-color: var(--accent); background: rgba(0,212,255,0.04); }
+
+.channel-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.channel-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.channel-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.contact-right {
+  padding: 60px 48px;
+}
+
+.form-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 28px;
+  letter-spacing: -0.3px;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--accent); }
+.form-group textarea { height: 100px; resize: none; }
+.form-group select option { background: var(--surface); }
+
+.form-submit {
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  padding: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.2px;
+  margin-top: 4px;
+}
+.form-submit:hover { background: #33DDFF; transform: translateY(-1px); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  background: var(--accent);
+  margin-left: 4px;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+/* RESPONSIVE tweaks */
+@media (max-width: 900px) {
+  nav { padding: 16px 20px; }
+  .hero { padding: 60px 20px 40px; }
+  .metrics-strip { flex-wrap: wrap; }
+  .metric-item { border-right: none; border-bottom: 1px solid var(--border); padding: 20px; }
+  .section-header { padding: 0 20px; }
+  .featured-grid { grid-template-columns: 1fr; }
+  .services-section { padding: 0 20px 60px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .cta-band { margin: 0 20px 60px; flex-direction: column; padding: 36px 24px; }
+  .work-hero { padding: 40px 20px 28px; }
+  .filter-bar { padding: 0 20px; }
+  .work-grid { padding: 0 20px 60px; grid-template-columns: 1fr 1fr; }
+  .about-layout, .contact-layout { grid-template-columns: 1fr; }
+  .about-left, .about-right, .contact-left, .contact-right { padding: 40px 20px; }
+  .about-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .contact-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Hamdi<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Home</a></li>
+    <li><a href="#" onclick="showPage('work',this)">Work</a></li>
+    <li><a href="#" onclick="showPage('about',this)">About</a></li>
+    <li><a href="#" onclick="showPage('contact',this)">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta" onclick="showPage('contact',null)">Book a call</a>
+</nav>
+
+<!-- ===================== HOME ===================== -->
+<div class="page active" id="home">
+  <div class="hero">
+    <div class="hero-eyebrow">Cairo, Egypt · Available for projects</div>
+    <h1>I build AI systems<br>that <span class="swap-word" id="swap-word">close deals</span><span class="cursor"></span></h1>
+    <p class="hero-sub">From intelligent sales apps to live marketing dashboards — I design, build, and deploy end-to-end AI solutions that turn data into decisions and visitors into clients.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary" onclick="showPage('work',document.querySelectorAll('.nav-links a')[1])">See my work</a>
+      <a href="#" class="btn-secondary" onclick="showPage('contact',document.querySelectorAll('.nav-links a')[3])">Book a strategy call</a>
+    </div>
+  </div>
+
+  <div class="metrics-strip">
+    <div class="metric-item">
+      <div class="metric-num">139</div>
+      <div class="metric-label">Projects Built</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">15<span>+</span></div>
+      <div class="metric-label">Projects delivered</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">14<span>%</span></div>
+      <div class="metric-label">Email engagement rate</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">£60<span>K</span></div>
+      <div class="metric-label">Largest deal closed</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">95<span>%</span></div>
+      <div class="metric-label">Client retention</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-num">6</div>
+      <div class="metric-label">Industries served</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Featured projects</div>
+    <a class="section-link" onclick="showPage('work',document.querySelectorAll('.nav-links a')[1])">View all work →</a>
+  </div>
+
+  <div class="featured-grid">
+    <div class="feat-card" style="--card-accent: var(--ai);" onclick="showPage('work',document.querySelectorAll('.nav-links a')[1])">
+      <div class="feat-card-tag">AI Product</div>
+      <h3>e-Smart Sales Intelligence App</h3>
+      <p>Built for e& Zoho sales team. Inputs a company URL → outputs pain-point discovery questions, Zoho app recommendations, live ROI calculator, and a branded PDF proposal — all powered by Gemini API + RAG.</p>
+      <div class="feat-stack">
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">Gemini API</span>
+        <span class="stack-tag">RAG</span>
+        <span class="stack-tag">Zoho</span>
+        <span class="stack-tag">PDF automation</span>
+      </div>
+    </div>
+    <div class="feat-card" style="--card-accent: var(--crm);" onclick="showPage('work',document.querySelectorAll('.nav-links a')[1])">
+      <div class="feat-card-tag">CRM + Data</div>
+      <h3>Live Marketing Dashboard</h3>
+      <p>CRM connected to Meta permanent tokens + GA4 API. Real-time performance with role-based access for owner, manager, and employee.</p>
+      <div class="feat-stack">
+        <span class="stack-tag">Meta API</span>
+        <span class="stack-tag">GA4</span>
+        <span class="stack-tag">GoHighLevel</span>
+      </div>
+    </div>
+    <div class="feat-card" style="--card-accent: var(--auto);" onclick="showPage('work',document.querySelectorAll('.nav-links a')[1])">
+      <div class="feat-card-tag">Automation</div>
+      <h3>BornCool Mockup Generator</h3>
+      <p>Firebase AI/ML web app generating 100+ product mockups/day. Eliminated photo shoot costs entirely.</p>
+      <div class="feat-stack">
+        <span class="stack-tag">Firebase</span>
+        <span class="stack-tag">AI/ML</span>
+        <span class="stack-tag">JavaScript</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="services-section">
+    <div class="section-header" style="padding: 0; margin-bottom: 32px;">
+      <div class="section-title">What I do</div>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card">
+        <div class="svc-icon">🤖</div>
+        <h4>AI & Automation Systems</h4>
+        <p>Custom AI apps, Gemini/OpenAI integrations, RAG knowledge bases, workflow automation, and intelligent sales tools built from the ground up.</p>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon">📊</div>
+        <h4>CRM & Live Dashboards</h4>
+        <p>Zoho and GoHighLevel implementations connected to Meta, GA4, and third-party APIs — with real-time data and role-based access for your team.</p>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon">📈</div>
+        <h4>Marketing Performance</h4>
+        <p>Meta KPI analysis, GA4 event tracking, SEO & cross-platform keyword alignment, content optimization for CTR, saves, and organic growth.</p>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon">🌐</div>
+        <h4>Landing Pages & Web Apps</h4>
+        <p>Conversion-focused landing pages and web applications — from booking systems and VR tours to supplier portals and e-commerce tools.</p>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon">🎯</div>
+        <h4>Outreach Automation</h4>
+        <p>End-to-end campaign architecture with ZoomInfo, GoHighLevel, Smartlead, and AI personalization — built for scale and measurable ROI.</p>
+      </div>
+      <div class="svc-card">
+        <div class="svc-icon">💼</div>
+        <h4>B2B Sales Strategy</h4>
+        <p>Full-cycle sales management, high-value deal closing (up to £60K), team training, AI-enhanced negotiation, and pipeline automation.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-band">
+    <div>
+      <h2>Ready to automate your growth?</h2>
+      <p>Let's map out what an AI system could do for your business in 30 minutes — no obligation, just clarity.</p>
+    </div>
+    <a href="#" class="btn-primary" onclick="showPage('contact',null)" style="white-space:nowrap;flex-shrink:0;">Book a free strategy call →</a>
+  </div>
+</div>
+
+<!-- ===================== WORK ===================== -->
+<div class="page" id="work">
+  <div class="work-hero">
+    <h1>All projects</h1>
+    <p>15+ delivered solutions across AI, CRM, marketing, automation, and web development.</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterWork('all',this)">All</button>
+    <button class="filter-btn" onclick="filterWork('ai',this)" style="--f:var(--ai)">AI Products</button>
+    <button class="filter-btn" onclick="filterWork('crm',this)">CRM & Data</button>
+    <button class="filter-btn" onclick="filterWork('marketing',this)">Marketing</button>
+    <button class="filter-btn" onclick="filterWork('landing',this)">Landing Pages</button>
+    <button class="filter-btn" onclick="filterWork('automation',this)">Automation</button>
+  </div>
+
+  <div class="work-grid">
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>e-Smart — AI Sales App</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Product</span>
+      </div>
+      <p>Python + Gemini API + RAG knowledge base. Company URL in → discovery questions, Zoho app recommendation, ROI calculator, and branded PDF proposal out. Reactivated a stalled product line for e& sales team.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Python</span><span class="stack-tag">Gemini API</span><span class="stack-tag">RAG</span><span class="stack-tag">Zoho</span><span class="stack-tag">e&</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>BornCool Mockup Generator</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Product</span>
+      </div>
+      <p>Firebase AI/ML web app auto-generating product mockups at 100+ renders/day. Eliminated photo shoot dependency and accelerated the brand's entire marketing pipeline.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Firebase</span><span class="stack-tag">AI/ML</span><span class="stack-tag">JS</span><span class="stack-tag">Cloud Functions</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Top Care Competitor Gap Report</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Research</span>
+      </div>
+      <p>Healthcare competitor intelligence using Genspark AI agents. Delivered a full research report and a visual gap analysis — two distinct deliverables identifying market positioning opportunities.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Genspark</span><span class="stack-tag">Research</span><span class="stack-tag">Healthcare</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Live Marketing CRM Dashboard</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM & Data</span>
+      </div>
+      <p>CRM integrated with Meta permanent tokens + GA4 API delivering a real-time performance dashboard. Role-based access levels for owner, manager, and employee with live paid and organic data.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Meta API</span><span class="stack-tag">GA4</span><span class="stack-tag">GoHighLevel</span><span class="stack-tag">Access Roles</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Zoho CRM — Dental Clinic</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Zoho CRM</span><span class="stack-tag">Automation</span><span class="stack-tag">Healthcare</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Catering CRM + Cost Calculator</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM + Tool</span>
+      </div>
+      <p>Zoho CRM with a custom-built catering calculator — computes exact ingredient costs and quantities for any guest count between set menu thresholds in real time. Eliminates manual pricing errors during client quotes.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Zoho CRM</span><span class="stack-tag">Custom Logic</span><span class="stack-tag">F&B</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Meta KPI Optimization</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Full FB/IG audit with post-level KPI breakdown. Visual and caption optimization targeting CTR, saves, and shares. Content format ranking to identify what consistently performs and scaling it.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Meta Ads</span><span class="stack-tag">KPI Analysis</span><span class="stack-tag">Content Design</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>SEO & Cross-Platform Alignment</h3>
+        <span class="wc-badge" style="color:var(--mkt)">SEO</span>
+      </div>
+      <p>Website keyword audit plus unified terminology strategy across Google Business Profile, FB/IG, and the website. Improved Google entity recognition and organic search ranking through consistent language matching.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">SEO</span><span class="stack-tag">Google Business</span><span class="stack-tag">Keyword Strategy</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>GA4 Setup & Event Tracking</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Analytics</span>
+      </div>
+      <p>Full GA4 configuration including tag setup, CTA button events, pop-up tracking, and landing page conversion events. Complete data pipeline enabling decisions based on actual user behaviour.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">GA4</span><span class="stack-tag">GTM</span><span class="stack-tag">Event Tracking</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Jetour Cars Landing Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Landing Page</span>
+      </div>
+      <p>Booking-enabled landing page for test drive scheduling and sales inquiries. Designed to reduce drop-off and funnel qualified automotive leads directly into the sales pipeline.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML/CSS/JS</span><span class="stack-tag">Firebase</span><span class="stack-tag">Automotive</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Inerria Real Estate Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Landing Page</span>
+      </div>
+      <p>VR property tours integrated with a booking and inquiry system. Increased qualified lead generation by giving remote buyers an immersive property experience before committing to a visit.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML/CSS/JS</span><span class="stack-tag">VR Tours</span><span class="stack-tag">Real Estate</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Redbull + Seaduction Pages</h3>
+        <span class="wc-badge" style="color:var(--land)">Landing Pages</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML/CSS/JS</span><span class="stack-tag">FMCG</span><span class="stack-tag">F&B</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>HVAC & Plumbing Outreach</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Full outreach automation for 9,000+ U.S. businesses. ZoomInfo prospecting → GoHighLevel sequences → Smartlead + AI-personalized Loom videos → 14% engagement rate, 10 new clients acquired.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">GoHighLevel</span><span class="stack-tag">ZoomInfo</span><span class="stack-tag">Smartlead</span><span class="stack-tag">Loom</span><span class="stack-tag">AI</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Switch Advertising AI Framework</h3>
+        <span class="wc-badge" style="color:var(--auto)">AI Division</span>
+      </div>
+      <p>Built the company's first AI automation division from zero — internal agents, prototype client demos, AI-powered sales presentations, and a full team restructuring roadmap with KPIs.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">AI Agents</span><span class="stack-tag">Automation</span><span class="stack-tag">Strategy</span>
+      </div>
+    </div>
+
+  
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>3D Text Editor</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>3D Text Editor
+
+Full-stack local production build for a React Three Fiber 3D text editor with an Express backend for export uploads. Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Abaza Motorway</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Abaza Motorway Marketing Outlines</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs API metrics → Outputs real-time visualizations using Meta & GA4 APIs. Enables data-driven marketing decisions instantly.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Act</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ai Learning </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ai Ophthalmology   Re Search</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>April Tasks</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Crystal Shine Clinic Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Crystal Shine Clinic Zoho Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Dr. Ehab Full Execution Action Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Dr. Ihab Live App</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>E And Zoho Pitch Generator</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs customer data and sales signals → Outputs structured pipeline actions and follow-ups using JavaScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Emails Out</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Python</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ew Tc Guideline Valu</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World   Ad Project </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World Bp</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Eye World Hospital Director Of Marketing Contract</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs API metrics → Outputs real-time visualizations using Meta & GA4 APIs. Enables data-driven marketing decisions instantly.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World Hospital North Star</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World Top Care1</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eyeworld And Top Care Video</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Eyeworld Marketing Workflow</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs audience data and campaign triggers → Outputs targeted campaigns and engagement reports using TypeScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Eyeworld Seo Audit Report</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Final Crm App</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Final Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>First Plan For Al Yon Hospital</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Full 3 Arms Donyaa El Ayon</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Htmlreview</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Inertiaegypt</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Python</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Khaled To E And</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>It runs on push and can be configured to trigger Railway deployments using the Railway GitHub Action. Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Khaled To E And B2</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app). Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Land</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>The system provides a centralized input interface that feeds data into two distinct landing page templates, ensuring personalization, brand consistency, and ease of sharing via URL links. Implemented in HTML.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Last Zoho</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Loly S Home Made Kunafa</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Menna Social Media Contacts Sheet</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Mr.Sherif Zoho Crm Automation</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Noqta Groub.Co</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy Presentation</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy Strategy </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy Strategy1</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Ola Energy Test Landing Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>🧠 AI Training Material – Public Repository
+**Version:** 1.0  
+**Last Updated:** 2025-08-08  
+
+Welcome to the **AI Training Material Repository**. Implemented in HTML.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Ola Final   Prep   Oct13</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Test</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Olaeng</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Organica Farm Mz</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Organica Mo Khaled</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Pba Inv</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Pba Parents Council</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Premier   Marketing   Strategy   90 Days</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs API metrics → Outputs real-time visualizations using Meta & GA4 APIs. Enables data-driven marketing decisions instantly.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Sanaa   We   Hanaaa   Fel   Sama3At</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Shell Helix</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>This project showcases maximum attention to detail and presents Shell KSA with an exceptional first impression through cutting-edge web design and compelling content. Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Sherihan Mounir   Fashion Stylist   Portfolio</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Sherry Pro</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Shl</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Storyboard Generator </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs raw parameters → Outputs custom assets using AI/ML models. Eliminates manual production costs and delays.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>The Count Down</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>The Tab Collector </h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Trail Organica</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Whats App </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Yfxpba</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Estateflow Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World Hospital Top Care Valu</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Nextjs Boilerplate</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Pba   Marketing   Webapp</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs API metrics → Outputs real-time visualizations using Meta & GA4 APIs. Enables data-driven marketing decisions instantly.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">Shell</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Pba Direction</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Plan Overview</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Careerflowoptimizer</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">TypeScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Editing App</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Hamdi 1811 Premier Vip Invitation </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Hospital App</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Huda  Execution Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Khaled Task Manager</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Khaled To E And Zoho</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Landing Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs business requirements and content → Outputs a conversion-optimised web presence using TypeScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Pba 90 Days Execution Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Pba Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs customer data and sales signals → Outputs structured pipeline actions and follow-ups using Python. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Premeir 12 Week Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Premier Vip Invitation</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Storyboard Creations</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Switchcrm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>V0 Crm For Premier Ballet</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app). Implemented in TypeScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>V0 Sponsorship Proposal Webapp</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app). Implemented in TypeScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Zncrm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Zoho Sales Intelligence</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>🎯 الهدف الرئيسي
+تقليل وقت إنشاء مقترح المبيعات من **3 ساعات إلى 10 دقائق فقط** مع الحفاظ على الاحترافية ودقة المعلومات. Implemented in HTML.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">GLSL</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Client Follow Up Tracker</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Client Follow Up Tracker Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs customer data and sales signals → Outputs structured pipeline actions and follow-ups using JavaScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Closingsheet</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Eye World Planner</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Final Switch Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Follow Up Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs customer data and sales signals → Outputs structured pipeline actions and follow-ups using JavaScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Gojo Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs client interactions → Outputs organized workflows using Zoho/GHL Integration. Centralizes operations for better client retention.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>My New App</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Perf Site</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Salespipe Crm</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>React
+
+A modern React-based project utilizing the latest frontend technologies and tools for building responsive web applications. Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">CSS</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Switch Landing Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>The profile is structured in JSON format and presented through a visually appealing HTML page, styled with CSS. Implemented in HTML.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>V0 Offer Letter Generator</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app). Implemented in TypeScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Its For Me Only</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>It runs on push and can be configured to trigger Railway deployments using the Railway GitHub Action. Implemented in JavaScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Seo Baseline</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Autoland</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>E Zoho</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Gino</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Gino   Imc Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Huda Elle Page</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Marketing Study</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs audience data and campaign triggers → Outputs targeted campaigns and engagement reports using JavaScript. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Newautoland</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Astro</span><span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">MDX</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Olaenergy</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Pba   Live Acting Script </h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Zizoigen</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Eyeworld Marketingapp</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs API metrics → Outputs real-time visualizations using Meta & GA4 APIs. Enables data-driven marketing decisions instantly.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="automation" style="--wc-accent:var(--auto)">
+      <div class="wc-header">
+        <h3>Zo2Lot App</h3>
+        <span class="wc-badge" style="color:var(--auto)">Automation</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Flyer   Fambam</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Nilli Beauty</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">Java</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Teacher Motor</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Cargas Final Plan</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">CSS</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>E  Zoho One Training Material </h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Hany Busniess Proposal </h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Landing Page Generator</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs business requirements and content → Outputs a conversion-optimised web presence using Python. Designed to eliminate manual effort and increase operational speed.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">Python</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Nvg  Cargas</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="ai" style="--wc-accent:var(--ai)">
+      <div class="wc-header">
+        <h3>Ola Energy Final</h3>
+        <span class="wc-badge" style="color:var(--ai)">AI Agent</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Pba   Editing   App   Carousel</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="marketing" style="--wc-accent:var(--mkt)">
+      <div class="wc-header">
+        <h3>Pba   Seo   Execution Plan Webapp</h3>
+        <span class="wc-badge" style="color:var(--mkt)">Marketing</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Studio</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Inputs user data → Outputs actionable insights using Python & AI. Streamlines operations and boosts efficiency.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">Nix</span><span class="stack-tag">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="landing" style="--wc-accent:var(--land)">
+      <div class="wc-header">
+        <h3>Team Inbox Dashboard</h3>
+        <span class="wc-badge" style="color:var(--land)">Web Build</span>
+      </div>
+      <p>Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app). Implemented in TypeScript.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">TypeScript</span><span class="stack-tag">CSS</span><span class="stack-tag">JavaScript</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+    <div class="work-card" data-cat="crm" style="--wc-accent:var(--crm)">
+      <div class="wc-header">
+        <h3>Zoho Pitch Generator</h3>
+        <span class="wc-badge" style="color:var(--crm)">CRM System</span>
+      </div>
+      <p>Inputs raw parameters → Outputs custom assets using AI/ML models. Eliminates manual production costs and delays.</p>
+      <div class="wc-stack">
+        <span class="stack-tag">JavaScript</span><span class="stack-tag">HTML</span><span class="stack-tag">url</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div class="page" id="about">
+  <div class="about-layout">
+    <div class="about-left">
+      <div class="about-avatar">HE</div>
+      <h1>Hamdi El Shimi</h1>
+      <div class="about-role-tag">AI & Business Development Lead · Cairo, Egypt</div>
+      <p class="about-bio">18+ years building revenue across B2B sales, marketing automation, and CRM systems — from Dubai luxury real estate to UAE telecom and U.S. outreach campaigns. Now I combine that sales depth with hands-on AI engineering to build systems that actually close deals.<br><br>I don't just advise on AI strategy — I build the apps, wire the APIs, and measure the results.</p>
+
+      <div class="skills-section">
+        <h3>AI & Tech stack</h3>
+        <div class="skills-grid">
+          <span class="skill-tag">Python</span><span class="skill-tag">Gemini API</span><span class="skill-tag">OpenAI</span><span class="skill-tag">RAG</span><span class="skill-tag">Firebase</span><span class="skill-tag">GoHighLevel</span><span class="skill-tag">Zoho CRM</span><span class="skill-tag">GA4</span><span class="skill-tag">Meta API</span><span class="skill-tag">Smartlead</span><span class="skill-tag">ZoomInfo</span><span class="skill-tag">Apps Script</span><span class="skill-tag">HTML/CSS/JS</span><span class="skill-tag">Loom</span><span class="skill-tag">UiPath</span>
+        </div>
+        <h3 style="margin-top:20px">Sales & Marketing</h3>
+        <div class="skills-grid">
+          <span class="skill-tag">B2B Sales</span><span class="skill-tag">Campaign Automation</span><span class="skill-tag">SEO Strategy</span><span class="skill-tag">Content Optimization</span><span class="skill-tag">Lead Generation</span><span class="skill-tag">CRM Implementation</span><span class="skill-tag">HubSpot</span><span class="skill-tag">Salesforce</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right">
+      <h2>Career timeline</h2>
+      <ul class="timeline">
+        <li class="tl-item current">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">Switch Advertising</div>
+            <div class="tl-role">AI & Business Development Lead</div>
+            <div class="tl-date">May 2025 — Present · Cairo, Egypt</div>
+            <div class="tl-desc">Founded company's first AI automation division. Built internal agents, client demo tools, sales framework, and restructuring roadmap.</div>
+          </div>
+        </li>
+        <li class="tl-item current">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">Joya Digital Marketing</div>
+            <div class="tl-role">Business Development Manager</div>
+            <div class="tl-date">Jan 2025 — Present · Remote</div>
+            <div class="tl-desc">Led AI-powered outreach campaigns for U.S. markets. 14% engagement, 95% retention, 10 new clients via full automation stack.</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">SHEilds FZ LLC</div>
+            <div class="tl-role">Sales & Business Development</div>
+            <div class="tl-date">Jul 2022 — Nov 2024 · Dubai, UAE</div>
+            <div class="tl-desc">IOSH/NEBOSH B2B sales. Built CSI project using ML to predict prospect behavior. Closed £25K via AI-enhanced negotiation.</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">Vodafone Ireland</div>
+            <div class="tl-role">Call Center Supervisor</div>
+            <div class="tl-date">May 2020 — Dec 2021</div>
+            <div class="tl-desc">Supervised 25 agents through WFH transition. Reduced AHT by 5%, boosted effectiveness by 10%.</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">The Heart of Europe</div>
+            <div class="tl-role">Sales Manager — Luxury Real Estate</div>
+            <div class="tl-date">May 2018 — Jul 2019 · Dubai, UAE</div>
+            <div class="tl-desc">High-value client acquisition and lifecycle management for luxury property projects in Dubai.</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">Damac Properties</div>
+            <div class="tl-role">Relationship Manager</div>
+            <div class="tl-date">Mar 2016 — Mar 2018 · Dubai, UAE</div>
+            <div class="tl-desc">High-end client accounts. Exceeded targets during post-merger growth phase.</div>
+          </div>
+        </li>
+        <li class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-company">RCI</div>
+            <div class="tl-role">Call Center Team Leader</div>
+            <div class="tl-date">Dec 2007 — Jan 2016 · Dubai, UAE</div>
+            <div class="tl-desc">Led 12 agents. +12% sales, +5% retention, +18% productivity. 8 years of consistent performance leadership.</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CONTACT ===================== -->
+<div class="page" id="contact">
+  <div class="contact-layout">
+    <div class="contact-left">
+      <div>
+        <h1>Let's build<br>something<br><span>that works.</span></h1>
+        <p>Have a project in mind? An inefficient process to automate? A sales system to rebuild? Let's talk — I'll tell you exactly what's possible and what it would take.</p>
+      </div>
+      <div class="contact-channels">
+        <a class="channel-item" href="mailto:hamdy_shimi1@hotmail.com">
+          <div class="channel-icon">✉</div>
+          <div><div class="channel-label">Email</div><div class="channel-val">hamdy_shimi1@hotmail.com</div></div>
+        </a>
+        <a class="channel-item" href="tel:+201092760051">
+          <div class="channel-icon">📞</div>
+          <div><div class="channel-label">Phone / WhatsApp</div><div class="channel-val">+20 109 276 0051</div></div>
+        </a>
+        <a class="channel-item" href="https://linkedin.com/in/Hamdi-ElShimi-Profile" target="_blank">
+          <div class="channel-icon">💼</div>
+          <div><div class="channel-label">LinkedIn</div><div class="channel-val">Hamdi-ElShimi-Profile</div></div>
+        </a>
+        <a class="channel-item" href="#">
+          <div class="channel-icon">📍</div>
+          <div><div class="channel-label">Location</div><div class="channel-val">Zamalek, Cairo, Egypt</div></div>
+        </a>
+      </div>
+    </div>
+    <div class="contact-right">
+      <div class="form-title">Send a message</div>
+      <div class="form-row">
+        <div class="form-group"><label>Your name</label><input type="text" placeholder="Sara Ahmed"></div>
+        <div class="form-group"><label>Company</label><input type="text" placeholder="Your company"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="sara@company.com"></div>
+      <div class="form-group">
+        <label>What do you need?</label>
+        <select>
+          <option value="">Select a service</option>
+          <option>AI automation system</option>
+          <option>CRM setup & integration</option>
+          <option>Marketing performance (Meta / GA4)</option>
+          <option>Landing page or web app</option>
+          <option>Outreach automation campaign</option>
+          <option>B2B sales strategy</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Tell me about your challenge</label><textarea placeholder="Brief description of what you're trying to solve or build..."></textarea></div>
+      <button class="form-submit" onclick="handleSubmit()">Send message →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// PAGE NAVIGATION
+function showPage(id, linkEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (linkEl) linkEl.classList.add('active');
+  window.scrollTo(0, 0);
+  return false;
+}
+
+// WORK FILTER
+function filterWork(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.work-card').forEach(c => {
+    if (cat === 'all' || c.dataset.cat === cat) c.classList.remove('hidden');
+    else c.classList.add('hidden');
+  });
+}
+
+// HERO WORD SWAP
+const words = ['close deals', 'automate growth', 'generate leads', 'drive revenue', 'scale faster'];
+let wi = 0;
+const swapEl = document.getElementById('swap-word');
+function swapWord() {
+  if (!swapEl) return;
+  swapEl.style.opacity = '0';
+  swapEl.style.transform = 'translateY(8px)';
+  setTimeout(() => {
+    wi = (wi + 1) % words.length;
+    swapEl.textContent = words[wi];
+    swapEl.style.opacity = '1';
+    swapEl.style.transform = 'translateY(0)';
+  }, 300);
+}
+swapEl && (swapEl.style.transition = 'opacity 0.3s, transform 0.3s');
+setInterval(swapWord, 2800);
+
+// FORM SUBMIT
+function handleSubmit() {
+  const btn = document.querySelector('.form-submit');
+  btn.textContent = 'Message sent ✓';
+  btn.style.background = '#10B981';
+  btn.disabled = true;
+}
+
+// ACTIVE NAV on load
+document.querySelectorAll('.nav-links a').forEach((a, i) => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+  });
+});
+</script>
+</body>
+</html>
